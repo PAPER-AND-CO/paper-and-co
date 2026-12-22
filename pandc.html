@@ -2969,34 +2969,10 @@ async function submitPCPayment() {
         }
       } : undefined,
 
-      const result = await actionsResult.actions.confirm({
-  email: document.getElementById("pcCustomerEmail").value.trim(),
+      redirect: "if_required"
+    });
 
-  billingAddress: {
-    name: document.getElementById("pcCustomerName").value.trim(),
-    address: {
-      line1: document.getElementById("pcCustomerStreet").value.trim(),
-      postal_code: document.getElementById("pcCustomerPostcode").value.trim(),
-      city: document.getElementById("pcCustomerCity").value.trim(),
-      country: document.getElementById("pcCustomerCountry").value.toLowerCase() === "deutschland"
-        ? "DE"
-        : document.getElementById("pcCustomerCountry").value.trim()
-    }
-  },
-
-  shippingAddress: differentShipping ? {
-    name: document.getElementById("pcShippingName").value.trim(),
-    address: {
-      line1: document.getElementById("pcShippingStreet").value.trim(),
-      postal_code: document.getElementById("pcShippingPostcode").value.trim(),
-      city: document.getElementById("pcShippingCity").value.trim(),
-      country: document.getElementById("pcShippingCountry").value.trim()
-    }
-  } : undefined,
-
-  redirect: "if_required"
-});
-if (result.type === "error") {
+    if (result.type === "error") {
       throw new Error(result.error.message || "Die Zahlung konnte nicht bestätigt werden.");
     }
 
