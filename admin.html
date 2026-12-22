@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P&C Admin — PAPER & CO.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FAF7F2;--deep:#F3EDE2;--gold:#B69149;--ink:#221E1B;--muted:#746b62;--line:#e4dac9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
+header{padding:24px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:600 27px 'Cormorant Garamond',serif;letter-spacing:2px}.brand small{display:block;font:500 9px Montserrat;letter-spacing:3px;color:var(--muted)}
+main{max-width:1200px;margin:34px auto;padding:0 18px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:600}
+h1{font:600 42px 'Cormorant Garamond',serif;margin:5px 0 20px}.muted{color:var(--muted);font-size:12px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 26px #221e1b0a}
+.login{max-width:420px;margin:8vh auto}.field{display:flex;flex-direction:column;gap:7px;margin:14px 0}label{font-size:11px;font-weight:600}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;background:#fff;font:13px Montserrat;color:var(--ink)}
+button{border:0;border-radius:6px;padding:12px 17px;background:var(--gold);color:#fff;font:600 11px Montserrat;letter-spacing:.5px;cursor:pointer}button.secondary{background:var(--deep);color:var(--ink)}button:disabled{opacity:.5}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar input{max-width:320px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stat strong{font:600 30px 'Cormorant Garamond';display:block}.stat span{font-size:10px;color:var(--muted)}
+.order{margin:12px 0;padding:18px;border:1px solid var(--line);border-radius:8px;background:#fff}.order-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.order h3{font:600 22px 'Cormorant Garamond';margin:0}.order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:15px 0}.k{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}.v{font-size:12px;overflow-wrap:anywhere}.items{font-size:12px;line-height:1.7}.status{max-width:190px}.message{font-size:12px;margin-top:12px;color:#8b3c2d}.hidden{display:none!important}
+@media(max-width:650px){h1{font-size:34px}.stats{grid-template-columns:1fr 1fr}.order-grid{grid-template-columns:1fr 1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">PAPER & CO.<small>ADMINISTRATION</small></div><button id="logout" class="secondary hidden" type="button">ABMELDEN</button></header>
+<main>
+<section id="loginPanel" class="panel login">
+<div class="eyebrow">INTERNER BEREICH</div><h1>Willkommen zurück.</h1><p class="muted">Bitte melde dich mit deinem Admin-Passwort an.</p>
+<form id="loginForm"><div class="field"><label for="password">ADMIN-PASSWORT</label><input id="password" type="password" autocomplete="current-password" required></div><button id="loginButton" type="submit">SICHER ANMELDEN</button><div id="loginMessage" class="message"></div></form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="eyebrow">P&C MANAGEMENT</div><h1>Bestellungen</h1><p class="muted">Kundeninformationen und Bearbeitungsstatus. Zahlungsstatus und Versandstatus werden getrennt geführt.</p>
+<div class="stats"><div class="panel stat"><strong id="totalCount">0</strong><span>BESTELLUNGEN</span></div><div class="panel stat"><strong id="paidCount">0</strong><span>BEZAHLT</span></div><div class="panel stat"><strong id="openCount">0</strong><span>IN BEARBEITUNG</span></div></div>
+<div class="toolbar"><input id="search" placeholder="Suche nach Name, E-Mail oder Bestellnummer"><button id="refresh" type="button">AKTUALISIEREN</button><span id="loadMessage" class="muted"></span></div>
+<div id="orders"></div>
+</section>
+</main>
+<script>
+const API="https://paper-and-co-checkout.onrender.com";
+const $=id=>document.getElementById(id);
+let allOrders=[];
+function money(cents){return (Number(cents||0)/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function token(){return sessionStorage.getItem("pc_admin_token")||"";}
+async function api(path,options={}){const response=await fetch(API+path,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(response.status===401){logout();throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");}if(!response.ok)throw new Error(data.error||"Anfrage fehlgeschlagen.");return data;}
+function showDashboard(){ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");loadOrders();}
+function logout() {sessionStorage.removeItem("pc_admin_token");$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginMessage").textContent="Anmeldung wird geprüft …";try{const r=await fetch(API+"/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Anmeldung fehlgeschlagen.");sessionStorage.setItem("pc_admin_token",d.token);$("password").value="";$("loginMessage").textContent="";showDashboard();}catch(err){$("loginMessage").textContent=err.message;}finally{$("loginButton").disabled=false;}});
+$("logout").addEventListener("click",logout);$("refresh").addEventListener("click",loadOrders);$("search").addEventListener("input",renderOrders);
+async function loadOrders(){ $("loadMessage").textContent="Lade Bestellungen …";$("refresh").disabled=true;try{const r=await api("/api/admin/orders");allOrders=r.orders||[];$("loadMessage").textContent=allOrders.length+" geladen";renderOrders();$("totalCount").textContent=allOrders.length;$("paidCount").textContent=allOrders.filter(o=>o.paymentStatus==="paid"||o.status==="paid").length;$("openCount").textContent=allOrders.filter(o=>!["completed","cancelled"].includes(o.fulfillmentStatus)).length;}catch(e){$("loadMessage").textContent=e.message;}finally{$("refresh").disabled=false;}}
+function renderOrders(){const q=$("search").value.trim().toLowerCase();const list=allOrders.filter(o=>[o.id,o.orderId,o.customer?.name,o.customer?.email].join(" ").toLowerCase().includes(q));$("orders").innerHTML=list.length?list.map(o=>{const id=o.id||o.orderId;const c=o.customer||{};const addr=c.address||{};const ship=o.shipping||{};const st=o.fulfillmentStatus||"new";const products=(o.items||[]).map(i=>esc(i.name)+" × "+esc(i.quantity)).join("<br>");const date=o.createdAt?new Date(o.createdAt).toLocaleString("de-DE"):"—";return '<article class="order"><div class="order-top"><div><div class="k">BESTELLUNG</div><h3>'+esc(id)+'</h3><div class="muted">'+esc(date)+'</div></div><div><div class="k">ZAHLUNGSSTATUS</div><strong>'+esc(o.paymentStatus||o.status||"unbekannt")+'</strong><div class="muted">'+money(o.total)+'</div></div></div><div class="order-grid"><div><div class="k">KUNDE</div><div class="v">'+esc(c.name)+'</div><div class="v">'+esc(c.email)+'</div><div class="v">'+esc(c.phone)+'</div></div><div><div class="k">RECHNUNGSADRESSE</div><div class="v">'+esc([addr.line1,addr.postal_code,addr.city,addr.country].filter(Boolean).join(", "))+'</div></div><div><div class="k">LIEFERADRESSE</div><div class="v">'+esc(ship.name||c.name||"—")+'</div><div class="v">'+esc([ship.address?.line1,ship.address?.postal_code,ship.address?.city,ship.address?.country].filter(Boolean).join(", ")||"Wie Rechnungsadresse")+'</div></div></div><div class="items"><b>Artikel:</b><br>'+(products||"Keine Artikeldetails")+'</div><div class="toolbar"><label for="status-'+esc(id)+'">BEARBEITUNGSSTATUS</label><select class="status" id="status-'+esc(id)+'" data-order="'+esc(id)+'"><option value="new" '+(st==="new"?"selected":"")+'>Neu</option><option value="processing" '+(st==="processing"?"selected":"")+'>In Bearbeitung</option><option value="shipped" '+(st==="shipped"?"selected":"")+'>Versendet</option><option value="completed" '+(st==="completed"?"selected":"")+'>Abgeschlossen</option><option value="cancelled" '+(st==="cancelled"?"selected":"")+'>Storniert</option></select><button type="button" class="saveStatus" data-order="'+esc(id)+'">STATUS SPEICHERN</button></div></article>';}).join(""):'<div class="panel muted">Keine passenden Bestellungen gefunden.</div>';document.querySelectorAll(".saveStatus").forEach(b=>b.addEventListener("click",saveStatus));}
+async function saveStatus(e){const id=e.currentTarget.dataset.order;const select=document.querySelector('select[data-order="'+CSS.escape(id)+'"]');e.currentTarget.disabled=true;try{await api("/api/admin/orders/"+encodeURIComponent(id)+"/status",{method:"PATCH",body:JSON.stringify({status:select.value})});const order=allOrders.find(o=>(o.id||o.orderId)===id);if(order)order.fulfillmentStatus=select.value;$("loadMessage").textContent="Status gespeichert.";$("openCount").textContent=allOrders.filter(o=>!["completed","cancelled"].includes(o.fulfillmentStatus)).length;}catch(err){$("loadMessage").textContent=err.message;}finally{e.currentTarget.disabled=false;}}
+if(token())showDashboard();
+</script>
+</body></html>
