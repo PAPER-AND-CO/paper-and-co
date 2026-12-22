@@ -1576,7 +1576,11 @@
   .pc-account-submit{width:100%;margin-top:12px;font:inherit}
   .pc-account-message{padding:13px;background:#eee7da;margin-top:16px;min-height:20px;font-size:13px;white-space:pre-wrap}
   .pc-account-user{padding:18px;background:#eee7da;margin:20px 0}
-  .pc-account-secondary{border:1px solid #b99a62;background:transparent;color:#66563c;padding:12px 18px;cursor:pointer}
+  .pc-account-secondary{border:1px solid #b99a62;background:transparent;color:#66563c;padding:12px 18px;cursor:pointer;margin-top:12px}
+  .pc-account-divider{text-align:center;margin:22px 0;color:#8b806e;font-size:12px}
+  .pc-account-google{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px;border:1px solid #d6cdbd;background:#fff;color:#29251f;font:inherit;cursor:pointer}
+  .pc-account-google span{font-weight:700;font-size:18px;color:#4285f4}
+  .pc-account-google:disabled,.pc-account-submit:disabled{opacity:.55;cursor:wait}
   @media(max-width:600px){.pc-account-trigger{padding:8px 10px;font-size:11px}.pc-account-panel{padding:64px 18px 28px}}
 </style>
 </head>
@@ -1622,6 +1626,7 @@
       <a href="#kollektionen" onclick="toggleMobileNav(false)">Kollektionen</a>
       <a href="#ueber-uns" onclick="toggleMobileNav(false)">Über uns</a>
       <a href="#kontakt" onclick="toggleMobileNav(false)">Kontakt</a>
+      <a href="javascript:void(0)" onclick="toggleMobileNav(false); openPCAccount()">Mein P&amp;C Account</a>
     </nav>
   </header>
 
@@ -2147,17 +2152,28 @@
             <button type="button" id="pcAccountRegisterTab" aria-pressed="false" onclick="setPCAccountMode('register')">Konto erstellen</button>
           </div>
           <form id="pcAccountForm">
-            <label class="pc-account-field" id="pcAccountNameWrap" hidden>Vor- und Nachname
-              <input id="pcAccountName" autocomplete="name" maxlength="100" />
-            </label>
-            <label class="pc-account-field">E-Mail-Adresse
-              <input id="pcAccountEmail" type="email" autocomplete="email" required maxlength="254" />
-            </label>
-            <label class="pc-account-field">Passwort
-              <input id="pcAccountPassword" type="password" autocomplete="current-password" required minlength="6" />
-            </label>
-            <button class="pc-account-submit" id="pcAccountSubmit" type="submit">Sicher anmelden</button>
+            <div id="pcAccountIdentityStep">
+              <label class="pc-account-field" id="pcAccountNameWrap" hidden>Vor- und Nachname
+                <input id="pcAccountName" autocomplete="name" maxlength="100" />
+              </label>
+              <label class="pc-account-field">E-Mail-Adresse
+                <input id="pcAccountEmail" type="email" autocomplete="email" required maxlength="254" />
+              </label>
+              <button class="pc-account-submit" id="pcAccountNext" type="button" onclick="pcAccountNextStep()">Weiter</button>
+            </div>
+            <div id="pcAccountPasswordStep" hidden>
+              <p id="pcAccountStepSummary"></p>
+              <label class="pc-account-field">Passwort
+                <input id="pcAccountPassword" type="password" autocomplete="current-password" required minlength="6" />
+              </label>
+              <button class="pc-account-submit" id="pcAccountSubmit" type="submit">Sicher anmelden</button>
+              <button class="pc-account-secondary" type="button" onclick="pcAccountBackStep()">Zurück</button>
+            </div>
           </form>
+          <div class="pc-account-divider">oder</div>
+          <button class="pc-account-google" type="button" id="pcAccountGoogle" onclick="pcAccountGoogleSignIn()">
+            <span aria-hidden="true">G</span> Mit Google anmelden
+          </button>
         </div>
         <div id="pcAccountSignedIn" hidden>
           <div class="pc-account-user">
@@ -3504,7 +3520,7 @@ async function submitPCPayment() {
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      signOut, onAuthStateChanged, updateProfile
+      signOut, onAuthStateChanged, updateProfile, GoogleAuthProvider, signInWithPopup
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
     const firebaseConfig = {
@@ -3519,6 +3535,8 @@ async function submitPCPayment() {
     const pcFirebaseApp = initializeApp(firebaseConfig);
     const pcAuth = getAuth(pcFirebaseApp);
     let pcAccountMode = "login";
+    let pcAccountStep = "identity";
+    const pcGoogleProvider = new GoogleAuthProvider();
 
     window.openPCAccount = function() {
       const overlay = document.getElementById("pcAccountOverlay");
@@ -3541,7 +3559,56 @@ async function submitPCPayment() {
       document.getElementById("pcAccountNameWrap").hidden = !registering;
       document.getElementById("pcAccountPassword").autocomplete = registering ? "new-password" : "current-password";
       document.getElementById("pcAccountSubmit").textContent = registering ? "Konto erstellen" : "Sicher anmelden";
+      document.getElementById("pcAccountPassword").required = false;
+      document.getElementById("pcAccountPasswordStep").hidden = true;
+      document.getElementById("pcAccountIdentityStep").hidden = false;
+      document.getElementById("pcAccountGoogle").hidden = false;
+      pcAccountStep = "identity";
       document.getElementById("pcAccountMessage").textContent = "";
+    };
+
+    window.pcAccountNextStep = function() {
+      const emailInput = document.getElementById("pcAccountEmail");
+      const nameInput = document.getElementById("pcAccountName");
+      if (!emailInput.reportValidity()) return;
+      if (pcAccountMode === "register" && !nameInput.value.trim()) {
+        nameInput.required = true;
+        nameInput.reportValidity();
+        nameInput.required = false;
+        return;
+      }
+      document.getElementById("pcAccountIdentityStep").hidden = true;
+      document.getElementById("pcAccountPasswordStep").hidden = false;
+      document.getElementById("pcAccountGoogle").hidden = true;
+      document.getElementById("pcAccountPassword").required = true;
+      document.getElementById("pcAccountStepSummary").textContent =
+        (pcAccountMode === "register" ? "Konto für " : "Anmeldung für ") + emailInput.value.trim();
+      pcAccountStep = "password";
+      document.getElementById("pcAccountPassword").focus();
+    };
+
+    window.pcAccountBackStep = function() {
+      document.getElementById("pcAccountPasswordStep").hidden = true;
+      document.getElementById("pcAccountIdentityStep").hidden = false;
+      document.getElementById("pcAccountGoogle").hidden = false;
+      document.getElementById("pcAccountPassword").required = false;
+      document.getElementById("pcAccountPassword").value = "";
+      pcAccountStep = "identity";
+    };
+
+    window.pcAccountGoogleSignIn = async function() {
+      const button = document.getElementById("pcAccountGoogle");
+      const message = document.getElementById("pcAccountMessage");
+      button.disabled = true;
+      message.textContent = "Google-Anmeldung wird geöffnet …";
+      try {
+        await signInWithPopup(pcAuth, pcGoogleProvider);
+        message.textContent = "Du bist mit Google angemeldet.";
+      } catch (error) {
+        message.textContent = pcAuthError(error);
+      } finally {
+        button.disabled = false;
+      }
     };
     window.pcAccountLogout = async function() {
       try {
@@ -3557,7 +3624,10 @@ async function submitPCPayment() {
         "auth/invalid-email": "Bitte gib eine gültige E-Mail-Adresse ein.",
         "auth/weak-password": "Das Passwort muss mindestens 6 Zeichen lang sein.",
         "auth/invalid-credential": "E-Mail-Adresse oder Passwort ist nicht korrekt.",
-        "auth/network-request-failed": "Keine Verbindung. Bitte prüfe deine Internetverbindung."
+        "auth/network-request-failed": "Keine Verbindung. Bitte prüfe deine Internetverbindung.",
+        "auth/popup-closed-by-user": "Das Google-Fenster wurde geschlossen.",
+        "auth/unauthorized-domain": "Diese Shop-Domain ist in Firebase noch nicht autorisiert.",
+        "auth/popup-blocked": "Der Browser hat das Google-Fenster blockiert. Bitte Pop-ups erlauben."
       };
       return messages[error?.code] || "Das hat leider nicht funktioniert. Bitte versuche es erneut.";
     }
@@ -3567,6 +3637,7 @@ async function submitPCPayment() {
       const email = document.getElementById("pcAccountEmail").value.trim();
       const password = document.getElementById("pcAccountPassword").value;
       const name = document.getElementById("pcAccountName").value.trim();
+      if (pcAccountStep !== "password") return;
       const submit = document.getElementById("pcAccountSubmit");
       const message = document.getElementById("pcAccountMessage");
       submit.disabled = true;
