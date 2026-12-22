@@ -2905,15 +2905,7 @@ let pcPaymentIntentId = null;
     pcPaymentElement = pcCheckout.createPaymentElement({
       layout: "tabs",
       fields: {
-        billingDetails: {
-          name: "never",
-          address: {
-            line1: "never",
-            city: "never",
-            postal_code: "never",
-            country: "never"
-          }
-        }
+        billingDetails: "never"
       }
     });
 
