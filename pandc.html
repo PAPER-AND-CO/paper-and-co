@@ -2903,7 +2903,12 @@ let pcPaymentIntentId = null;
     }
 
     pcPaymentElement = pcCheckout.createPaymentElement({
-      layout: "tabs"
+      layout: "tabs",
+      fields: {
+        billingDetails: {
+          name: "never"
+        }
+      }
     });
 
     pcPaymentElement.mount("#pcPaymentElement");
@@ -2948,6 +2953,7 @@ async function submitPCPayment() {
       email: document.getElementById("pcCustomerEmail").value.trim(),
 
       billingAddress: {
+        name: document.getElementById("pcCustomerName").value.trim(),
         address: {
           line1: document.getElementById("pcCustomerStreet").value.trim(),
           postal_code: document.getElementById("pcCustomerPostcode").value.trim(),
