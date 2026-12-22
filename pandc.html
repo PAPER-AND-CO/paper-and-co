@@ -2903,7 +2903,12 @@ let pcPaymentIntentId = null;
     }
 
     pcPaymentElement = pcCheckout.createPaymentElement({
-      layout: "tabs"
+      layout: "tabs",
+      fields: {
+        billingDetails: {
+          name: "never"
+        }
+      }
     });
 
     pcPaymentElement.mount("#pcPaymentElement");
