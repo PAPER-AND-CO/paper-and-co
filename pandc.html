@@ -3562,6 +3562,7 @@ async function submitPCPayment() {
       document.getElementById("pcAccountPassword").required = false;
       document.getElementById("pcAccountPasswordStep").hidden = true;
       document.getElementById("pcAccountIdentityStep").hidden = false;
+      document.getElementById("pcAccountEmail").required = true;
       document.getElementById("pcAccountGoogle").hidden = false;
       pcAccountStep = "identity";
       document.getElementById("pcAccountMessage").textContent = "";
@@ -3577,6 +3578,8 @@ async function submitPCPayment() {
         nameInput.required = false;
         return;
       }
+      document.getElementById("pcAccountEmail").required = false;
+      document.getElementById("pcAccountName").required = false;
       document.getElementById("pcAccountIdentityStep").hidden = true;
       document.getElementById("pcAccountPasswordStep").hidden = false;
       document.getElementById("pcAccountGoogle").hidden = true;
