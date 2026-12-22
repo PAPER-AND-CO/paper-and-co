@@ -1993,6 +1993,10 @@
           <label for="pcCustomerEmail">E-Mail-Adresse</label>
           <input id="pcCustomerEmail" type="email" autocomplete="email" required />
         </div>
+        <div class="pc-checkout-field">
+          <label for="pcCustomerPhone">Telefonnummer</label>
+          <input id="pcCustomerPhone" type="tel" autocomplete="tel" placeholder="+49 ..." required />
+        </div>
         <div class="pc-checkout-field full">
           <label for="pcCustomerStreet">Straße und Hausnummer</label>
           <input id="pcCustomerStreet" autocomplete="street-address" required />
@@ -2771,6 +2775,7 @@ let pcPaymentIntentId = null;
   const requiredIds = [
     "pcCustomerName",
     "pcCustomerEmail",
+    "pcCustomerPhone",
     "pcCustomerStreet",
     "pcCustomerPostcode",
     "pcCustomerCity",
@@ -2837,6 +2842,7 @@ let pcPaymentIntentId = null;
           customer: {
             name: values.pcCustomerName,
             email: values.pcCustomerEmail,
+            phone: values.pcCustomerPhone,
             address: {
               line1: values.pcCustomerStreet,
               postal_code: values.pcCustomerPostcode,
@@ -2948,6 +2954,7 @@ async function submitPCPayment() {
     const differentShipping = document.getElementById("pcDifferentShipping").checked;
 
     const result = await actionsResult.actions.confirm({
+      phoneNumber: document.getElementById("pcCustomerPhone").value.trim(),
       billingAddress: {
         name: document.getElementById("pcCustomerName").value.trim(),
         address: {
