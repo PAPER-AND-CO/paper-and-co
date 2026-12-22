@@ -2948,8 +2948,6 @@ async function submitPCPayment() {
     const differentShipping = document.getElementById("pcDifferentShipping").checked;
 
     const result = await actionsResult.actions.confirm({
-      email: document.getElementById("pcCustomerEmail").value.trim(),
-
       billingAddress: {
         name: document.getElementById("pcCustomerName").value.trim(),
         address: {
