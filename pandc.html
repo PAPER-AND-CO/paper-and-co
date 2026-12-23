@@ -1577,6 +1577,11 @@
   .pc-account-message{padding:13px;background:#eee7da;margin-top:16px;min-height:20px;font-size:13px;white-space:pre-wrap}
   .pc-account-user{padding:18px;background:#eee7da;margin:20px 0}
   .pc-account-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+  .pc-account-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e4dac9;margin-bottom:12px}
+  .pc-account-hamburger{width:44px;height:42px;border:1px solid #d6cdbd;background:#fff;color:#29251f;border-radius:5px;font-size:23px;cursor:pointer}
+  .pc-account-brand{font-size:11px;letter-spacing:.2em;font-weight:600}.pc-account-avatar{width:36px;height:36px;border-radius:50%;background:#29251f;color:#fff;display:grid;place-items:center;font-size:10px}
+  .pc-account-menu{display:flex;flex-direction:column;gap:0;margin:0 0 16px;background:#fff;border:1px solid #e1d8c9;padding:5px}.pc-account-menu button{width:100%;text-align:left;padding:13px;border:0;border-bottom:1px solid #eee7da;background:#fff;color:#29251f;cursor:pointer;font:inherit;font-size:13px}.pc-account-menu button.active{background:#29251f;color:#fff}
+  .pc-member-card{background:#fff;border:1px solid #d8cbb5;border-radius:12px;padding:18px 15px;margin:18px 0;box-shadow:0 8px 22px rgba(34,30,27,.09)}.pc-member-card-head,.pc-member-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.pc-member-card-head strong{font-family:Cormorant Garamond,serif;font-size:19px;letter-spacing:.1em}.pc-member-card-head span,.pc-member-card-foot span{font-size:9px;letter-spacing:.15em;color:#77694f}#pcWalletBarcode{display:block;width:100%;height:100px;margin:15px auto 8px}.pc-wallet-note{font-size:11px;color:#756b5e;margin-bottom:18px}
   .pc-account-menu button{padding:12px 8px;border:1px solid #d6cdbd;background:#fff;cursor:pointer;font:inherit;font-size:12px}
   .pc-account-menu button.active{background:#29251f;color:#fff}
   .pc-account-view{background:#fff;border:1px solid #e1d8c9;padding:18px;margin:12px 0}
@@ -2226,16 +2231,9 @@
         </div>
         <div id="pcAccountSignedIn" hidden>
           <div class="pc-account-user"><strong id="pcAccountDisplayName">Angemeldet</strong><p id="pcAccountDisplayEmail"></p><p>Willkommen in deinem persönlichen PAPER &amp; CO. Kundenbereich.</p></div>
-          <nav class="pc-account-menu" aria-label="Kontomenü">
-            <button class="active" data-pc-menu="overview" onclick="pcAccountShowMenu('overview')">⌂ Übersicht</button>
-            <button data-pc-menu="wallet" onclick="pcAccountShowMenu('wallet')">◈ Guthaben</button>
-            <button data-pc-menu="orders" onclick="pcAccountShowMenu('orders')">▤ Bestellungen</button>
-            <button data-pc-menu="profile" onclick="pcAccountShowMenu('profile')">♙ Profil</button>
-            <button data-pc-menu="security" onclick="pcAccountShowMenu('security')">⌑ Sicherheit</button>
-            <button data-pc-menu="help" onclick="pcAccountShowMenu('help')">? Hilfe</button>
-          </nav>
+          <div class="pc-account-topbar"><button class="pc-account-hamburger" type="button" aria-label="Menü öffnen" aria-expanded="false" onclick="pcAccountToggleMenu()">☰</button><span class="pc-account-brand">P&amp;C MEMBER</span><span class="pc-account-avatar">P&amp;C</span></div><nav class="pc-account-menu" id="pcAccountMenu" aria-label="Kontomenü" hidden><button class="active" data-pc-menu="overview" onclick="pcAccountShowMenu('overview')">Übersicht</button><button data-pc-menu="wallet" onclick="pcAccountShowMenu('wallet')">Guthaben &amp; Barcode</button><button data-pc-menu="orders" onclick="pcAccountShowMenu('orders')">Bestellungen</button><button data-pc-menu="profile" onclick="pcAccountShowMenu('profile')">Profil</button><button data-pc-menu="security" onclick="pcAccountShowMenu('security')">Sicherheit</button><button data-pc-menu="help" onclick="pcAccountShowMenu('help')">Hilfe &amp; Support</button></nav>
           <section class="pc-account-view" id="pcMenuOverview"><h3>Dein P&amp;C Bereich</h3><p>Dein persönlicher Überblick.</p><div class="pc-wallet-balance"><small>Verfügbares Guthaben</small><strong id="pcWalletOverviewBalance">—</strong></div><button type="button" onclick="pcAccountShowMenu('wallet')">Guthaben verwalten</button></section>
-          <section class="pc-account-view" id="pcMenuWallet" hidden><h3>P&amp;C Wallet</h3><p>Wähle einen Betrag. Die Gutschrift erfolgt erst nach bestätigter Zahlung.</p><div class="pc-wallet-balance"><small>Dein aktuelles Guthaben</small><strong id="pcWalletBalance">Wird geladen …</strong></div><div class="pc-wallet-amounts"><button data-wallet-amount="500" onclick="pcWalletChoose(500)">5 €</button><button data-wallet-amount="1000" onclick="pcWalletChoose(1000)">10 €</button><button data-wallet-amount="2000" onclick="pcWalletChoose(2000)">20 €</button><button data-wallet-amount="5000" onclick="pcWalletChoose(5000)">50 €</button></div><button id="pcWalletStartButton" type="button" onclick="pcWalletStartTopup()" disabled>Guthaben aufladen</button><div id="pcWalletPaymentArea" hidden><div id="pcWalletPaymentElement"></div><button type="button" onclick="pcWalletConfirmTopup()">Jetzt sicher bezahlen</button></div><p id="pcWalletMessage" role="status"></p><h4>Letzte Buchungen</h4><ul id="pcWalletHistory"><li>Noch keine Buchungen vorhanden.</li></ul></section>
+          <section class="pc-account-view" id="pcMenuWallet" hidden><h3>P&amp;C Wallet</h3><p>Deine digitale Mitgliedskarte. Der Barcode wird nach jeder bestätigten Guthabenänderung erneuert.</p><div class="pc-wallet-balance"><small>Dein aktuelles Guthaben</small><strong id="pcWalletBalance">Wird geladen …</strong></div><div class="pc-member-card"><div class="pc-member-card-head"><strong>PAPER &amp; CO.</strong><span>MEMBER CARD</span></div><svg id="pcWalletBarcode" aria-label="Persönlicher P&amp;C Barcode"></svg><div class="pc-member-card-foot"><span id="pcWalletMemberCode">Karte wird geladen …</span><span>SCAN ME</span></div></div><p class="pc-wallet-note">Zeige diesen Barcode beim P&amp;C-Checkout vor. Ein alter Barcode wird nach einer Guthabenänderung ungültig.</p><h4>Guthaben aufladen</h4><div class="pc-wallet-amounts"><button data-wallet-amount="500" onclick="pcWalletChoose(500)">5 €</button><button data-wallet-amount="1000" onclick="pcWalletChoose(1000)">10 €</button><button data-wallet-amount="2000" onclick="pcWalletChoose(2000)">20 €</button><button data-wallet-amount="5000" onclick="pcWalletChoose(5000)">50 €</button></div><button id="pcWalletStartButton" type="button" onclick="pcWalletStartTopup()" disabled>Guthaben aufladen</button><div id="pcWalletPaymentArea" hidden><div id="pcWalletPaymentElement"></div><button type="button" onclick="pcWalletConfirmTopup()">Jetzt sicher bezahlen</button></div><p id="pcWalletMessage" role="status"></p><h4>Letzte Buchungen</h4><ul id="pcWalletHistory"><li>Noch keine Buchungen vorhanden.</li></ul></section>
           <section class="pc-account-view" id="pcMenuOrders" hidden><h3>Meine Bestellungen</h3><p>Die Bestellübersicht wird in einem nächsten Schritt mit dem Kundenkonto verbunden.</p></section>
           <section class="pc-account-view" id="pcMenuProfile" hidden><h3>Mein Profil</h3><p id="pcProfileEmail"></p><p>Deine Anmeldedaten werden sicher über Firebase verwaltet.</p></section>
           <section class="pc-account-view" id="pcMenuSecurity" hidden><h3>Sicherheit</h3><p>Du bist über Firebase Authentication angemeldet. Gib dein Passwort niemals weiter.</p><button type="button" onclick="pcAccountLogout()">Von diesem Gerät abmelden</button></section>
@@ -2248,6 +2246,7 @@
   </section>
 
   <script src="https://js.stripe.com/endive/stripe.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script>
     alert("P&C TEST – JavaScript gestartet!");
     const UNIT_PRICE = 0.50;
@@ -3604,6 +3603,7 @@ async function submitPCPayment() {
     let pcWalletStripe = null;
     let pcWalletPaymentElement = null;
 
+    window.pcAccountToggleMenu = function() { const menu=document.getElementById("pcAccountMenu"); const button=document.querySelector(".pc-account-hamburger"); menu.hidden=!menu.hidden; button.setAttribute("aria-expanded",String(!menu.hidden)); };
     window.pcAccountShowMenu = function(name) {
       ["overview","wallet","orders","profile","security","help"].forEach(key => {
         const panel = document.getElementById("pcMenu" + key.charAt(0).toUpperCase() + key.slice(1));
@@ -3627,6 +3627,7 @@ async function submitPCPayment() {
         const data = await pcWalletRequest("/api/wallet");
         document.getElementById("pcWalletBalance").textContent = pcWalletMoney(data.balanceCents);
         document.getElementById("pcWalletOverviewBalance").textContent = pcWalletMoney(data.balanceCents);
+        if (data.barcodeToken && window.JsBarcode) { window.JsBarcode("#pcWalletBarcode",data.barcodeToken,{format:"CODE128",lineColor:"#111111",background:"#ffffff",width:2.2,height:72,displayValue:false,margin:4}); document.getElementById("pcWalletMemberCode").textContent="MITGLIED "+data.barcodeToken.slice(-8); }
         const list = document.getElementById("pcWalletHistory"); list.innerHTML = "";
         if (!data.transactions.length) list.innerHTML = "<li>Noch keine Buchungen vorhanden.</li>";
         data.transactions.forEach(item => { const li=document.createElement("li"); li.textContent=(item.type==="topup"?"Aufladung: +":"Buchung: ")+pcWalletMoney(item.amountCents); list.appendChild(li); });
