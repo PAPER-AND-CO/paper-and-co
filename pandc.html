@@ -1576,6 +1576,18 @@
   .pc-account-submit{width:100%;margin-top:12px;font:inherit}
   .pc-account-message{padding:13px;background:#eee7da;margin-top:16px;min-height:20px;font-size:13px;white-space:pre-wrap}
   .pc-account-user{padding:18px;background:#eee7da;margin:20px 0}
+  .pc-account-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+  .pc-account-menu button{padding:12px 8px;border:1px solid #d6cdbd;background:#fff;cursor:pointer;font:inherit;font-size:12px}
+  .pc-account-menu button.active{background:#29251f;color:#fff}
+  .pc-account-view{background:#fff;border:1px solid #e1d8c9;padding:18px;margin:12px 0}
+  .pc-wallet-balance{background:#29251f;color:#f7f3eb;padding:22px;margin:14px 0}
+  .pc-wallet-balance small{display:block;color:#d9c59e;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+  .pc-wallet-balance strong{display:block;font:500 40px 'Cormorant Garamond',serif}
+  .pc-wallet-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  .pc-wallet-amounts button{padding:12px 4px;border:1px solid #c8b58f;background:#f7f3eb;cursor:pointer}
+  .pc-wallet-amounts button.active{background:#b99a62;color:#fff}
+  @media(max-width:520px){.pc-account-menu{grid-template-columns:repeat(2,1fr)}.pc-wallet-amounts{grid-template-columns:repeat(2,1fr)}}
+
   .pc-account-secondary{border:1px solid #b99a62;background:transparent;color:#66563c;padding:12px 18px;cursor:pointer;margin-top:12px}
   .pc-account-divider{text-align:center;margin:22px 0;color:#8b806e;font-size:12px}
   .gsi-material-button {
@@ -2213,11 +2225,21 @@
           </button>
         </div>
         <div id="pcAccountSignedIn" hidden>
-          <div class="pc-account-user">
-            <strong id="pcAccountDisplayName">Angemeldet</strong>
-            <p id="pcAccountDisplayEmail"></p>
-            <p>Dein P&amp;C Account ist aktiv. Bestellübersicht und Guthaben werden in den nächsten Ausbauschritten verbunden.</p>
-          </div>
+          <div class="pc-account-user"><strong id="pcAccountDisplayName">Angemeldet</strong><p id="pcAccountDisplayEmail"></p><p>Willkommen in deinem persönlichen PAPER &amp; CO. Kundenbereich.</p></div>
+          <nav class="pc-account-menu" aria-label="Kontomenü">
+            <button class="active" data-pc-menu="overview" onclick="pcAccountShowMenu('overview')">⌂ Übersicht</button>
+            <button data-pc-menu="wallet" onclick="pcAccountShowMenu('wallet')">◈ Guthaben</button>
+            <button data-pc-menu="orders" onclick="pcAccountShowMenu('orders')">▤ Bestellungen</button>
+            <button data-pc-menu="profile" onclick="pcAccountShowMenu('profile')">♙ Profil</button>
+            <button data-pc-menu="security" onclick="pcAccountShowMenu('security')">⌑ Sicherheit</button>
+            <button data-pc-menu="help" onclick="pcAccountShowMenu('help')">? Hilfe</button>
+          </nav>
+          <section class="pc-account-view" id="pcMenuOverview"><h3>Dein P&amp;C Bereich</h3><p>Dein persönlicher Überblick.</p><div class="pc-wallet-balance"><small>Verfügbares Guthaben</small><strong id="pcWalletOverviewBalance">—</strong></div><button type="button" onclick="pcAccountShowMenu('wallet')">Guthaben verwalten</button></section>
+          <section class="pc-account-view" id="pcMenuWallet" hidden><h3>P&amp;C Wallet</h3><p>Wähle einen Betrag. Die Gutschrift erfolgt erst nach bestätigter Zahlung.</p><div class="pc-wallet-balance"><small>Dein aktuelles Guthaben</small><strong id="pcWalletBalance">Wird geladen …</strong></div><div class="pc-wallet-amounts"><button data-wallet-amount="500" onclick="pcWalletChoose(500)">5 €</button><button data-wallet-amount="1000" onclick="pcWalletChoose(1000)">10 €</button><button data-wallet-amount="2000" onclick="pcWalletChoose(2000)">20 €</button><button data-wallet-amount="5000" onclick="pcWalletChoose(5000)">50 €</button></div><button id="pcWalletStartButton" type="button" onclick="pcWalletStartTopup()" disabled>Guthaben aufladen</button><div id="pcWalletPaymentArea" hidden><div id="pcWalletPaymentElement"></div><button type="button" onclick="pcWalletConfirmTopup()">Jetzt sicher bezahlen</button></div><p id="pcWalletMessage" role="status"></p><h4>Letzte Buchungen</h4><ul id="pcWalletHistory"><li>Noch keine Buchungen vorhanden.</li></ul></section>
+          <section class="pc-account-view" id="pcMenuOrders" hidden><h3>Meine Bestellungen</h3><p>Die Bestellübersicht wird in einem nächsten Schritt mit dem Kundenkonto verbunden.</p></section>
+          <section class="pc-account-view" id="pcMenuProfile" hidden><h3>Mein Profil</h3><p id="pcProfileEmail"></p><p>Deine Anmeldedaten werden sicher über Firebase verwaltet.</p></section>
+          <section class="pc-account-view" id="pcMenuSecurity" hidden><h3>Sicherheit</h3><p>Du bist über Firebase Authentication angemeldet. Gib dein Passwort niemals weiter.</p><button type="button" onclick="pcAccountLogout()">Von diesem Gerät abmelden</button></section>
+          <section class="pc-account-view" id="pcMenuHelp" hidden><h3>Hilfe &amp; Support</h3><p>Schreibe an <a href="mailto:paperandco@outlook.de">paperandco@outlook.de</a>.</p></section>
           <button class="pc-account-secondary" type="button" onclick="pcAccountLogout()">Abmelden</button>
         </div>
         <div class="pc-account-message" id="pcAccountMessage" role="status" aria-live="polite"></div>
@@ -3577,6 +3599,73 @@ async function submitPCPayment() {
     let pcPendingGitHubCredential = null;
     const pcGoogleProvider = new GoogleAuthProvider();
     const pcGitHubProvider = new GithubAuthProvider();
+    let pcWalletSelectedAmount = 0;
+    let pcWalletCheckout = null;
+    let pcWalletStripe = null;
+    let pcWalletPaymentElement = null;
+
+    window.pcAccountShowMenu = function(name) {
+      ["overview","wallet","orders","profile","security","help"].forEach(key => {
+        const panel = document.getElementById("pcMenu" + key.charAt(0).toUpperCase() + key.slice(1));
+        if (panel) panel.hidden = key !== name;
+        const button = document.querySelector('[data-pc-menu="' + key + '"]');
+        if (button) button.classList.toggle("active", key === name);
+      });
+      if (name === "wallet") pcWalletLoad();
+    };
+    function pcWalletMoney(cents) { return (Number(cents || 0) / 100).toLocaleString("de-DE",{style:"currency",currency:"EUR"}); }
+    async function pcWalletRequest(path, options) {
+      if (!pcAuth.currentUser) throw new Error("Bitte melde dich zuerst an.");
+      const token = await pcAuth.currentUser.getIdToken();
+      const response = await fetch(CHECKOUT_API_URL + path, {method: options && options.method || "GET",headers:{"Content-Type":"application/json","Authorization":"Bearer " + token},body:options && options.body});
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "Wallet-Anfrage fehlgeschlagen.");
+      return data;
+    }
+    async function pcWalletLoad() {
+      try {
+        const data = await pcWalletRequest("/api/wallet");
+        document.getElementById("pcWalletBalance").textContent = pcWalletMoney(data.balanceCents);
+        document.getElementById("pcWalletOverviewBalance").textContent = pcWalletMoney(data.balanceCents);
+        const list = document.getElementById("pcWalletHistory"); list.innerHTML = "";
+        if (!data.transactions.length) list.innerHTML = "<li>Noch keine Buchungen vorhanden.</li>";
+        data.transactions.forEach(item => { const li=document.createElement("li"); li.textContent=(item.type==="topup"?"Aufladung: +":"Buchung: ")+pcWalletMoney(item.amountCents); list.appendChild(li); });
+      } catch(error) { document.getElementById("pcWalletBalance").textContent="—"; document.getElementById("pcWalletMessage").textContent=error.message; }
+    }
+    window.pcWalletChoose = function(amount) {
+      pcWalletSelectedAmount=[500,1000,2000,5000].includes(amount)?amount:0;
+      document.querySelectorAll("[data-wallet-amount]").forEach(button=>button.classList.toggle("active",Number(button.dataset.walletAmount)===pcWalletSelectedAmount));
+      document.getElementById("pcWalletStartButton").disabled=!pcWalletSelectedAmount;
+      document.getElementById("pcWalletMessage").textContent=pcWalletSelectedAmount?"Ausgewählt: "+pcWalletMoney(pcWalletSelectedAmount):"";
+    };
+    window.pcWalletStartTopup = async function() {
+      const button=document.getElementById("pcWalletStartButton"); const message=document.getElementById("pcWalletMessage");
+      button.disabled=true; message.textContent="Sichere Zahlung wird vorbereitet …";
+      try {
+        const data=await pcWalletRequest("/api/wallet/topup-session",{method:"POST",body:JSON.stringify({amountCents:pcWalletSelectedAmount})});
+        pcWalletStripe=window.Stripe(STRIPE_PUBLISHABLE_KEY);
+        pcWalletCheckout=pcWalletStripe.initCheckoutElementsSdk({clientSecret:data.clientSecret,elementsOptions:{appearance:{theme:"stripe",variables:{colorPrimary:"#947232",colorText:"#221E1B",colorBackground:"#FFFFFF",borderRadius:"4px",fontFamily:"Montserrat, sans-serif"}}}});
+        const actions=await pcWalletCheckout.loadActions();
+        if(actions.type!=="success") throw new Error(actions.error && actions.error.message || "Zahlungsarten konnten nicht geladen werden.");
+        pcWalletPaymentElement=pcWalletCheckout.createPaymentElement({layout:"tabs"});
+        pcWalletPaymentElement.mount("#pcWalletPaymentElement");
+        document.getElementById("pcWalletPaymentArea").hidden=false;
+        message.textContent="Bitte wähle deine Zahlungsart.";
+      } catch(error) { message.textContent=error.message || "Aufladung fehlgeschlagen."; button.disabled=false; }
+    };
+    window.pcWalletConfirmTopup = async function() {
+      const message=document.getElementById("pcWalletMessage");
+      try {
+        const actions=await pcWalletCheckout.loadActions();
+        if(actions.type!=="success") throw new Error("Zahlung konnte nicht geladen werden.");
+        const result=await actions.actions.confirm({redirect:"if_required"});
+        if(result.type==="error") throw new Error(result.error.message || "Zahlung fehlgeschlagen.");
+        message.textContent="Zahlung übermittelt. Das Guthaben wird nach Stripe-Bestätigung gutgeschrieben.";
+        document.getElementById("pcWalletPaymentArea").hidden=true;
+        await pcWalletLoad();
+      } catch(error) { message.textContent=error.message || "Zahlung fehlgeschlagen."; }
+    };
+
 
     window.openPCAccount = function() {
       const overlay = document.getElementById("pcAccountOverlay");
@@ -3742,6 +3831,8 @@ async function submitPCPayment() {
       if (user) {
         document.getElementById("pcAccountDisplayName").textContent = user.displayName || "P&C Mitglied";
         document.getElementById("pcAccountDisplayEmail").textContent = user.email || "";
+        document.getElementById("pcProfileEmail").textContent = user.email || "";
+        pcWalletLoad();
       }
     });
     document.getElementById("pcAccountOverlay").addEventListener("click", (event) => {
