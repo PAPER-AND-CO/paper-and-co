@@ -1618,6 +1618,94 @@
   .gsi-material-button:not(:disabled):hover .gsi-material-button-state{background-color:white;opacity:.08}
   .gsi-material-button[hidden]{display:none}.pc-account-google:disabled,.pc-account-submit:disabled{opacity:.55;cursor:wait}
   @media(max-width:600px){.pc-account-trigger{padding:8px 10px;font-size:11px}.pc-account-panel{padding:64px 18px 28px}}
+
+  /* P&C Account — redesigned member workspace */
+  .pc-account-overlay{background:rgba(13,15,19,.78);backdrop-filter:blur(12px);padding:0}
+  .pc-account-panel{padding:0;background:#f4f5f7;color:#17202b;overflow:hidden}
+  .pc-account-inner{max-width:none;width:100%;height:100%;margin:0;display:flex;flex-direction:column;position:relative}
+  .pc-account-close{z-index:5;right:24px;top:18px;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e4e8ed;font-size:25px;box-shadow:0 4px 14px #15223812}
+  .pc-account-kicker{display:block;color:#9a7842;font-size:10px;font-weight:700;letter-spacing:.24em}
+  .pc-account-title{font:500 clamp(32px,4vw,48px) 'Cormorant Garamond',serif;color:#17202b;margin:8px 0 2px}
+  #pcAccountIntro{font-size:13px;color:#77818d}
+  #pcAccountAuth{width:min(480px,calc(100% - 32px));margin:34px auto;padding:36px;background:#fff;border:1px solid #e7eaf0;border-radius:18px;box-shadow:0 22px 65px #18283a12}
+  .pc-account-tabs{padding:5px;background:#f1f3f6;border-radius:12px;gap:5px;margin:24px 0}
+  .pc-account-tabs button,.pc-account-submit{border:0;border-radius:9px;background:#172b43;color:#fff;padding:13px 18px;font:600 12px Montserrat,sans-serif;letter-spacing:.04em;transition:all .2s}
+  .pc-account-tabs button{flex:1;background:transparent;color:#657181}
+  .pc-account-tabs button[aria-pressed="true"]{background:#fff;color:#172b43;box-shadow:0 2px 8px #1b2c4014}
+  .pc-account-field{display:block;margin:16px 0;color:#586575;font-size:11px;font-weight:600;letter-spacing:.06em}
+  .pc-account-field input{margin-top:8px;padding:14px 15px;border:1px solid #dfe4ea;border-radius:9px;background:#fbfcfd;color:#17202b;font:14px Montserrat,sans-serif;outline:none}
+  .pc-account-field input:focus{border-color:#b38c4e;box-shadow:0 0 0 3px #b38c4e20}
+  .pc-account-submit{width:100%;margin-top:12px;cursor:pointer}
+  .pc-account-submit:hover{background:#294563;transform:translateY(-1px)}
+  .pc-account-secondary{border:1px solid #dce2e9;background:#fff;color:#526174;padding:11px 16px;border-radius:9px;cursor:pointer;font:600 11px Montserrat,sans-serif}
+  .pc-account-divider{display:flex;align-items:center;gap:12px;color:#a0a9b4;font-size:11px;margin:22px 0}
+  .pc-account-divider:before,.pc-account-divider:after{content:"";height:1px;background:#e8ebef;flex:1}
+  .gsi-material-button{height:46px;max-width:none;width:100%;margin:9px auto;border-radius:10px;background:#fff;color:#273548;border:1px solid #dfe4ea;font-family:Montserrat,sans-serif;font-size:12px}
+  .gsi-material-button .gsi-material-button-contents{font-family:Montserrat,sans-serif;font-weight:600}
+  .gsi-material-button .gsi-material-button-icon{height:18px;width:18px;min-width:18px}
+  .gsi-material-button:hover{background:#f8fafc;box-shadow:0 4px 14px #14243a12!important}
+  #pcAccountSignedIn{flex:1;min-height:0;overflow:auto;padding:0 clamp(16px,4vw,54px) 34px}
+  .pc-account-user{display:flex;align-items:center;gap:12px;background:transparent;border:0;border-bottom:1px solid #e3e7ed;border-radius:0;padding:16px 0;margin:0 0 12px;box-shadow:none}
+  .pc-account-user strong{font:600 15px Montserrat,sans-serif;color:#172b43}
+  .pc-account-user p{font-size:11px;color:#7c8794;margin-top:3px}
+  .pc-account-topbar{position:sticky;top:0;z-index:4;background:#f4f5f7;padding:15px 0;border-bottom:1px solid #e2e7ed;margin:0 0 24px}
+  .pc-account-hamburger{width:42px;height:42px;border:1px solid #e0e5eb;background:#fff;color:#24374d;border-radius:11px;font-size:20px;box-shadow:0 3px 10px #14243a0a}
+  .pc-account-brand{font-size:10px;letter-spacing:.22em;color:#526174}
+  .pc-account-avatar{width:40px;height:40px;border-radius:13px;background:#172b43;color:#e8d4ad;font-weight:700}
+  .pc-account-menu{display:flex!important;flex-direction:column;gap:5px;float:left;width:230px;margin:0 28px 20px 0;padding:10px;background:#fff;border:1px solid #e5e9ef;border-radius:15px;box-shadow:0 8px 28px #14243a08}
+  .pc-account-menu[hidden]{display:none!important}
+  .pc-account-menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border:0;border-radius:9px;background:transparent;color:#657181;cursor:pointer;font:600 11px Montserrat,sans-serif;letter-spacing:.02em;transition:all .18s}
+  .pc-account-menu button:hover{background:#f4f6f8;color:#172b43}
+  .pc-account-menu button.active{background:#172b43;color:#fff;box-shadow:0 5px 14px #172b4322}
+  .pc-account-view{min-height:300px;overflow:hidden;background:#fff;border:1px solid #e6eaf0;border-radius:16px;padding:clamp(20px,3vw,32px);margin:0 0 18px;box-shadow:0 8px 28px #14243a08}
+  .pc-account-view h3{font:500 27px 'Cormorant Garamond',serif;color:#172b43;margin-bottom:5px}
+  .pc-account-view>p{font-size:12px;color:#77818d;margin-bottom:18px}
+  .pc-account-view h4{font:600 12px Montserrat,sans-serif;color:#34465a;margin:22px 0 10px}
+  .pc-account-view[hidden]{display:none!important}
+  .pc-wallet-balance{background:linear-gradient(120deg,#172b43,#294663);color:#fff;padding:24px 26px;margin:16px 0;border-radius:14px;box-shadow:0 12px 26px #172b4324}
+  .pc-wallet-balance small{color:#d7c29c;font-size:9px;font-weight:700;letter-spacing:.18em}
+  .pc-wallet-balance strong{font:500 clamp(36px,5vw,48px) 'Cormorant Garamond',serif;margin-top:5px}
+  .pc-member-card{max-width:520px;background:linear-gradient(135deg,#fff,#f8f6f1);border:1px solid #e4dfd4;border-radius:15px;padding:20px 22px;margin:18px 0;box-shadow:0 12px 28px #172b4310}
+  .pc-member-card-head strong{font:600 17px 'Cormorant Garamond',serif;letter-spacing:.16em;color:#172b43}
+  .pc-member-card-head span,.pc-member-card-foot span{font-size:9px;letter-spacing:.14em;color:#8a795b}
+  #pcWalletBarcode{height:90px;margin:14px auto 8px}
+  .pc-wallet-note{max-width:520px;font-size:11px;color:#7a8490}
+  .pc-wallet-amounts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .pc-wallet-amounts button,#pcWalletStartButton,#pcWalletConfirmTopup,.pc-account-view button:not(.pc-account-secondary){border:1px solid #dfe5ec;background:#f7f9fb;color:#33465b;padding:12px 14px;border-radius:9px;cursor:pointer;font:600 11px Montserrat,sans-serif;transition:all .18s}
+  .pc-wallet-amounts button:hover,.pc-wallet-amounts button.active{background:#172b43;border-color:#172b43;color:#fff}
+  #pcWalletStartButton,#pcWalletConfirmTopup{background:#172b43;border-color:#172b43;color:#fff;margin:4px 0}
+  #pcWalletStartButton:disabled{opacity:.45;cursor:not-allowed}
+  #pcWalletPaymentElement{padding:16px;border:1px solid #e5e9ef;border-radius:10px;margin:14px 0}
+  #pcWalletMessage{font-size:12px;color:#718092;margin:12px 0}
+  #pcWalletHistory{list-style:none;padding:0;margin:12px 0}
+  #pcWalletHistory li{padding:12px 14px;border-bottom:1px solid #edf0f3;font-size:12px;color:#526174}
+  #pcAccountMessage{margin:12px clamp(16px,4vw,54px) 18px;padding:11px 14px;background:#e9edf2;color:#566578;border-radius:9px;font-size:11px;min-height:0}
+  #pcAccountMessage:empty{display:none}
+  @media(min-width:900px){
+    #pcAccountSignedIn{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:28px;align-content:start}
+    .pc-account-user{grid-column:1/-1}
+    .pc-account-topbar{grid-column:1/-1}
+    .pc-account-menu{grid-column:1;grid-row:3;width:100%;float:none;margin:0;height:max-content;position:sticky;top:76px}
+    .pc-account-view{grid-column:2;grid-row:3}
+    .pc-account-secondary{grid-column:1/-1;justify-self:start;margin-top:8px}
+  }
+  @media(max-width:899px){
+    #pcAccountSignedIn{padding:0 16px 24px}
+    .pc-account-menu{float:none;width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
+    .pc-account-menu[hidden]{display:none!important}
+    .pc-account-menu button{justify-content:center;text-align:center;padding:12px 6px}
+    .pc-account-view{min-height:0}
+  }
+  @media(max-width:520px){
+    .pc-account-panel{padding:0}
+    .pc-account-title{font-size:36px}
+    #pcAccountAuth{padding:24px 18px;margin:24px auto}
+    .pc-wallet-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pc-account-close{right:12px;top:12px}
+    .pc-account-topbar{margin-bottom:16px}
+  }
+  @media(prefers-reduced-motion:reduce){.pc-account-panel *{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -2248,7 +2336,6 @@
   <script src="https://js.stripe.com/endive/stripe.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script>
-    alert("P&C TEST – JavaScript gestartet!");
     const UNIT_PRICE = 0.50;
     const SHIPPING_FEE = 1.20;
     const MIN_QTY = 1;
@@ -3565,7 +3652,6 @@ async function submitPCPayment() {
       } catch (_) {}
     }
     
-    alert("P&C JavaScript wird ausgeführt!");
     renderSections();
     renderCart();
     showCookieBannerIfNeeded();
