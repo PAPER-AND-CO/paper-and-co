@@ -1910,6 +1910,34 @@
     #pcWalletBarcode{height:36px!important;max-height:36px}
   }
 
+
+  /* P&C Account — Lenovo / tablet viewport scrolling */
+  @media (min-width:900px) and (max-width:1366px){
+    #pcAccountOverlay.open{
+      display:block!important;position:fixed!important;inset:0!important;
+      width:100vw!important;height:100vh!important;height:100dvh!important;
+      overflow:hidden!important;padding:0!important;
+    }
+    #pcAccountOverlay.open .pc-account-panel{
+      display:block!important;width:100%!important;
+      height:100vh!important;height:100dvh!important;
+      min-height:0!important;max-height:none!important;
+      overflow-x:hidden!important;overflow-y:scroll!important;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior-y:contain;
+      touch-action:pan-y;
+      padding:58px 24px 40px!important;
+      box-sizing:border-box!important;
+    }
+    #pcAccountOverlay.open .pc-account-inner{
+      display:block!important;width:100%!important;height:auto!important;
+      min-height:0!important;overflow:visible!important;
+    }
+    #pcAccountSignedIn:not([hidden]){
+      height:auto!important;min-height:0!important;overflow:visible!important;
+    }
+  }
+
 </style>
 </head>
 <body>
