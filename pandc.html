@@ -3714,7 +3714,7 @@ async function submitPCPayment() {
         "auth/unauthorized-domain": "Diese Shop-Domain ist in Firebase noch nicht autorisiert.",
         "auth/popup-blocked": "Der Browser hat das Google-Fenster blockiert. Bitte Pop-ups erlauben."
       };
-      return messages[error?.code] || "Das hat leider nicht funktioniert. Bitte versuche es erneut.";
+      return messages[error?.code] || ("Anmeldung fehlgeschlagen (" + (error?.code || "unbekannter Fehler") + "). " + (error?.message || "Bitte versuche es erneut."));
     }
 
     document.getElementById("pcAccountForm").addEventListener("submit", async (event) => {
