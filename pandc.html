@@ -1706,6 +1706,34 @@
   }
   @media(prefers-reduced-motion:reduce){.pc-account-panel *{scroll-behavior:auto!important;transition:none!important}}
 
+
+  /* P&C Account — cleaner, sharper finish */
+  .pc-account-overlay{background:rgba(22,25,29,.62);backdrop-filter:blur(7px)}
+  .pc-account-panel{background:#f7f6f2;color:#242821}
+  .pc-account-close{border-radius:7px;box-shadow:none;background:#fff;border-color:#e4e1d8}
+  #pcAccountAuth{border-radius:7px;box-shadow:0 8px 26px rgba(34,38,31,.06);border-color:#e8e5dc}
+  .pc-account-tabs{border-radius:6px;background:#eeede7}
+  .pc-account-tabs button,.pc-account-submit{border-radius:5px}
+  .pc-account-field input{border-radius:5px;background:#fff}
+  .pc-account-secondary{border-radius:5px}
+  .gsi-material-button{border-radius:5px;box-shadow:none!important}
+  .pc-account-hamburger{border-radius:6px;box-shadow:none}
+  .pc-account-avatar{border-radius:6px;background:#343c32;color:#e8ddc5}
+  .pc-account-menu{border-radius:7px;box-shadow:none;border-color:#e7e4dc}
+  .pc-account-menu button{border-radius:4px}
+  .pc-account-menu button.active{background:#343c32;box-shadow:none}
+  .pc-account-view{border-radius:7px;box-shadow:none;border-color:#e8e5dc}
+  .pc-wallet-balance{background:#343c32;border-radius:7px;box-shadow:none}
+  .pc-member-card{border-radius:7px;box-shadow:none;background:#fff;border-color:#e6e1d5}
+  .pc-wallet-amounts button,#pcWalletStartButton,#pcWalletConfirmTopup,.pc-account-view button:not(.pc-account-secondary){border-radius:5px}
+  #pcWalletStartButton,#pcWalletConfirmTopup{background:#343c32;border-color:#343c32}
+  #pcWalletPaymentElement{border-radius:6px}
+  #pcAccountMessage{border-radius:5px;background:#eeede7;color:#565b51}
+  .pc-account-submit:hover{background:#4b5548;transform:none}
+  @media(prefers-reduced-motion:no-preference){
+    .pc-account-menu button,.pc-account-submit,.pc-wallet-amounts button{transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+  }
+
 </style>
 </head>
 <body>
