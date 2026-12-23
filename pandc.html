@@ -2070,6 +2070,57 @@
     background:#343a40!important;border-color:#343a40!important;
   }
 
+
+    /* Gift Studio — real product mockup */
+    .gift-preview-wrap{margin-top:18px}
+    .gift-preview-product-picker{margin-bottom:14px}
+    .gift-preview{
+      position:relative;display:flex;align-items:center;justify-content:center;
+      gap:18px;min-height:290px;max-width:620px;margin-top:10px;padding:24px;
+      overflow:hidden;border:1px solid #ded5c7;border-radius:5px;
+      background:linear-gradient(145deg,#f8f5ef 0%,#eee7db 100%);
+      color:#332b24;text-align:left;
+    }
+    .gift-preview-product{
+      position:relative;display:flex;align-items:center;justify-content:center;
+      width:58%;height:245px;min-width:0;isolation:isolate;
+    }
+    .gift-preview-product img{
+      display:block;max-width:100%;max-height:100%;width:100%;height:100%;
+      object-fit:contain;filter:drop-shadow(0 12px 12px rgba(48,38,26,.17));
+    }
+    .gift-preview-ribbon{position:absolute;z-index:2;display:block;opacity:.94;pointer-events:none}
+    .gift-preview-ribbon-vertical{top:0;bottom:0;left:50%;width:13px;transform:translateX(-50%);box-shadow:1px 0 2px rgba(0,0,0,.12)}
+    .gift-preview-ribbon-horizontal{left:10%;right:10%;top:48%;height:12px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+    .gift-preview-card{
+      position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;
+      flex:0 0 38%;min-height:150px;padding:18px 14px;
+      border:1px solid rgba(80,65,48,.18);background:#f8f5ed;color:#383128;
+      box-shadow:0 10px 22px rgba(52,42,30,.16);text-align:center;
+      transform:rotate(2deg);
+    }
+    .gift-preview-card-brand{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.16em}
+    .gift-preview-card-rule{width:34px;height:1px;margin:9px auto;background:#b69149}
+    .gift-preview-card p{margin:0;font-family:'Cormorant Garamond',serif;font-size:16px;line-height:1.35;font-style:italic;overflow-wrap:anywhere}
+    .gift-preview[data-card="blush"] .gift-preview-card{background:#f4dfe0}
+    .gift-preview[data-card="sage"] .gift-preview-card{background:#dfe8dc}
+    .gift-preview[data-card="midnight"] .gift-preview-card{background:#292a31;color:#fff;border-color:#555}
+    .gift-preview[data-design="minimal"] .gift-preview-card{border:2px solid currentColor}
+    .gift-preview[data-design="floral"] .gift-preview-card{
+      background-image:radial-gradient(circle at 12% 14%,rgba(182,145,73,.3) 0 5px,transparent 6px),radial-gradient(circle at 88% 86%,rgba(182,145,73,.28) 0 7px,transparent 8px);
+    }
+    .gift-preview-caption{max-width:620px;margin:8px 0 0;color:var(--ink-muted);font-size:.72rem;text-align:center}
+    @media(max-width:600px){
+      .gift-preview{min-height:225px;padding:13px;gap:8px}
+      .gift-preview-product{height:190px;width:57%}
+      .gift-preview-ribbon-vertical{width:9px}
+      .gift-preview-ribbon-horizontal{height:9px}
+      .gift-preview-card{flex-basis:43%;min-height:124px;padding:12px 8px}
+      .gift-preview-card-brand{font-size:9px;letter-spacing:.1em}
+      .gift-preview-card-rule{margin:6px auto}
+      .gift-preview-card p{font-size:13px}
+    }
+
 </style>
 </head>
 <body>
@@ -2563,7 +2614,26 @@
             <div class="pc-checkout-field full"><label for="giftCardColor">Kartenfarbe</label><select id="giftCardColor" onchange="updateGiftPreview()"><option value="ivory">Ivory</option><option value="blush">Blush</option><option value="sage">Sage</option><option value="midnight">Midnight</option></select></div>
             <div class="pc-checkout-field full"><label for="giftGreeting">Persönlicher Kartentext</label><textarea id="giftGreeting" rows="3" maxlength="180" placeholder="Dein persönlicher Gruß …" oninput="updateGiftPreview()"></textarea></div>
           </div>
-          <div class="gift-preview-wrap"><span class="section-eyebrow">Live-Vorschau</span><div class="gift-preview" id="giftPreview"><span class="gift-preview-ribbon"></span><strong>PAPER &amp; CO.</strong><p>Dein Gruß erscheint hier.</p></div></div>
+          <div class="gift-preview-wrap">
+            <div class="pc-checkout-field full gift-preview-product-picker">
+              <label for="giftPreviewProduct">Produkt in der Vorschau</label>
+              <select id="giftPreviewProduct" onchange="updateGiftPreview()"></select>
+            </div>
+            <span class="section-eyebrow">Dein Geschenk – Live-Vorschau</span>
+            <div class="gift-preview" id="giftPreview" data-card="ivory" data-design="classic">
+              <div class="gift-preview-product">
+                <img id="giftPreviewProductImage" alt="Ausgewählte PAPER &amp; CO. Knalltüte">
+                <span class="gift-preview-ribbon gift-preview-ribbon-vertical"></span>
+                <span class="gift-preview-ribbon gift-preview-ribbon-horizontal"></span>
+              </div>
+              <div class="gift-preview-card">
+                <span class="gift-preview-card-brand">PAPER &amp; CO.</span>
+                <span class="gift-preview-card-rule"></span>
+                <p id="giftPreviewGreeting">Dein Gruß erscheint hier.</p>
+              </div>
+            </div>
+            <p class="gift-preview-caption" id="giftPreviewProductName">Dein ausgewähltes Produkt mit Geschenkband und Grußkarte.</p>
+          </div>
         </div>
       </section>
 
@@ -3303,12 +3373,38 @@ let pcPaymentIntentId = null;
     function updateGiftPreview() {
       const preview = document.getElementById("giftPreview");
       if (!preview) return;
+
       const ribbon = document.getElementById("giftRibbon").value;
       const ribbonColors = {gold:"#B69149",cream:"#e8dec8",black:"#282522",rose:"#c98e98",mint:"#91b7a4"};
-      preview.querySelector(".gift-preview-ribbon").style.background = ribbonColors[ribbon] || ribbonColors.gold;
+      preview.querySelectorAll(".gift-preview-ribbon").forEach(el => {
+        el.style.background = ribbonColors[ribbon] || ribbonColors.gold;
+      });
+
       preview.dataset.card = document.getElementById("giftCardColor").value;
       preview.dataset.design = document.getElementById("giftCardDesign").value;
-      preview.querySelector("p").textContent = document.getElementById("giftGreeting").value.trim() || "Dein Gruß erscheint hier.";
+
+      const productSelect = document.getElementById("giftPreviewProduct");
+      const previousProductId = productSelect.value;
+      const availableProducts = cart.length ? cart : [PRODUCTS[0]];
+      productSelect.replaceChildren();
+      availableProducts.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name + (item.qty ? " · " + item.qty + "× im Warenkorb" : "");
+        productSelect.appendChild(option);
+      });
+      if (availableProducts.some(item => item.id === previousProductId)) {
+        productSelect.value = previousProductId;
+      }
+
+      const selectedItem = availableProducts.find(item => item.id === productSelect.value) || availableProducts[0];
+      const image = document.getElementById("giftPreviewProductImage");
+      image.src = selectedItem.img || selectedItem.images?.[0] || "";
+      image.alt = selectedItem.name + " – PAPER & CO. Geschenkverpackung";
+      document.getElementById("giftPreviewProductName").textContent = selectedItem.name + " · Geschenkband · persönliche Grußkarte";
+
+      const greeting = document.getElementById("giftGreeting").value.trim() || "Dein Gruß erscheint hier.";
+      document.getElementById("giftPreviewGreeting").textContent = greeting;
     }
 
     function goToStripeCheckout() {
