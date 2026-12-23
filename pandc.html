@@ -1872,6 +1872,44 @@
     #pcAccountSignedIn:not([hidden]){height:auto;min-height:0;overflow:visible}
   }
 
+
+  /* P&C Account — reliable mobile scrolling + compact member barcode */
+  #pcAccountOverlay.open{
+    display:block!important;
+    position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+    overflow-x:hidden;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+  }
+  #pcAccountOverlay.open .pc-account-panel{
+    display:block;width:100%;height:auto;min-height:100%;min-height:100dvh;
+    max-height:none;overflow:visible;position:relative;
+    padding:64px clamp(16px,4vw,48px) 36px;
+    box-sizing:border-box;
+  }
+  #pcAccountOverlay.open .pc-account-inner{
+    height:auto;min-height:0;max-width:1320px;margin:0 auto;
+    padding:0;display:block;overflow:visible;
+  }
+  #pcAccountSignedIn:not([hidden]){
+    height:auto!important;min-height:0!important;overflow:visible!important;
+  }
+  .pc-member-card{max-width:420px;padding:14px 16px;margin:14px 0}
+  #pcWalletBarcode{
+    display:block;width:100%;height:45px!important;
+    max-height:45px;margin:8px auto 5px;
+  }
+  @media(max-width:899px){
+    #pcAccountOverlay.open{padding:0}
+    #pcAccountOverlay.open .pc-account-panel{
+      min-height:100dvh;padding:58px 16px 30px;
+    }
+    #pcAccountOverlay.open .pc-account-inner{padding:0}
+    .pc-member-card{max-width:100%;padding:12px 14px}
+    #pcWalletBarcode{height:36px!important;max-height:36px}
+  }
+
 </style>
 </head>
 <body>
