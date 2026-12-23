@@ -3566,7 +3566,8 @@ async function submitPCPayment() {
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      signOut, onAuthStateChanged, updateProfile, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, signInWithPopup
+      signOut, onAuthStateChanged, updateProfile, GoogleAuthProvider, GithubAuthProvider, OAuthProvider,
+      signInWithPopup, linkWithCredential
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
     const firebaseConfig = {
@@ -3582,6 +3583,7 @@ async function submitPCPayment() {
     const pcAuth = getAuth(pcFirebaseApp);
     let pcAccountMode = "login";
     let pcAccountStep = "identity";
+    let pcPendingGitHubCredential = null;
     const pcGoogleProvider = new GoogleAuthProvider();
     const pcGitHubProvider = new GithubAuthProvider();
     const pcAppleProvider = new OAuthProvider("apple.com");
@@ -3660,7 +3662,13 @@ async function submitPCPayment() {
       message.textContent = "Google-Anmeldung wird geöffnet …";
       try {
         await signInWithPopup(pcAuth, pcGoogleProvider);
-        message.textContent = "Du bist mit Google angemeldet.";
+        if (pcPendingGitHubCredential && pcAuth.currentUser) {
+          await linkWithCredential(pcAuth.currentUser, pcPendingGitHubCredential);
+          pcPendingGitHubCredential = null;
+          message.textContent = "Erfolgreich! Google und GitHub sind jetzt mit demselben P&C-Konto verbunden.";
+        } else {
+          message.textContent = "Du bist mit Google angemeldet.";
+        }
       } catch (error) {
         message.textContent = pcAuthError(error);
       } finally {
@@ -3676,7 +3684,14 @@ async function submitPCPayment() {
         await signInWithPopup(pcAuth, pcGitHubProvider);
         message.textContent = "Du bist mit GitHub angemeldet.";
       } catch (error) {
-        message.textContent = pcAuthError(error);
+        if (error?.code === "auth/account-exists-with-different-credential") {
+          pcPendingGitHubCredential = GithubAuthProvider.credentialFromError(error);
+          message.textContent = pcPendingGitHubCredential
+            ? "Diese E-Mail gehört bereits zu deinem Google-Konto. Klicke jetzt auf „Mit Google anmelden“, um GitHub sicher mit diesem P&C-Konto zu verbinden."
+            : pcAuthError(error);
+        } else {
+          message.textContent = pcAuthError(error);
+        }
       } finally {
         button.disabled = false;
       }
