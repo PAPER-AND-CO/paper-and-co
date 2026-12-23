@@ -15,7 +15,7 @@
 <section id="loginPanel" class="card login"><div class="eyebrow">SICHERER INTERNER ZUGANG</div><h1 class="page-title">Willkommen zurück.</h1><p class="sub">Melde dich an, um das PAPER & CO. Control Center zu öffnen.</p><form id="loginForm"><div class="field"><label for="password">ADMIN-PASSWORT</label><input id="password" type="password" autocomplete="current-password" required></div><button id="loginButton" type="submit">SICHER ANMELDEN</button><div id="loginMessage" class="notice"></div></form><p class="footnote">Der Zugang ist passwortgeschützt. Kundendaten sind vertraulich und dürfen nur für die Bestellabwicklung verwendet werden.</p></section>
 <section id="dashboard" class="hidden">
 <div class="topline"><div><div class="eyebrow">P&C MANAGEMENT SUITE</div><h1 class="page-title">Control Center</h1><div class="sub">Dein Überblick über Bestellungen, Umsatz, Kunden und Abläufe.</div></div><div class="range" id="lastUpdated">Noch nicht aktualisiert</div></div>
-<nav class="tabs"><button class="tab active" data-tab="overview">ÜBERSICHT</button><button class="tab" data-tab="orders">BESTELLUNGEN</button><button class="tab" data-tab="customers">KUNDEN</button><button class="tab" data-tab="analytics">ANALYSEN</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="overview">ÜBERSICHT</button><button class="tab" data-tab="orders">BESTELLUNGEN</button><button class="tab" data-tab="customers">KUNDEN</button><button class="tab" data-tab="analytics">ANALYSEN</button><button class="tab" data-tab="walletScan">WALLET-SCAN</button></nav>
 <section id="overview" class="view active">
 <div class="grid kpis">
 <div class="card"><div class="kpi-label">GESAMTUMSATZ · BEZAHLT</div><div class="kpi-value" id="revenue">—</div><div class="kpi-note" id="revenueNote">Nur bestätigte Zahlungen</div></div>
@@ -42,6 +42,13 @@
 <div class="grid kpis" style="margin-top:18px"><div class="card"><div class="kpi-label">KUNDEN GESAMT</div><div class="kpi-value" id="customerCount">0</div></div><div class="card"><div class="kpi-label">WIEDERKEHRER</div><div class="kpi-value" id="repeatCount">0</div></div><div class="card"><div class="kpi-label">BESTELLUNGEN JE KUNDE</div><div class="kpi-value" id="ordersPerCustomer">0</div></div><div class="card"><div class="kpi-label">KUNDENUMSATZ</div><div class="kpi-value" id="customerRevenue">0 €</div></div></div>
 <div class="toolbar"><input id="customerSearch" placeholder="Kunden suchen …"></div><div id="customerCards" class="grid customer-grid"></div>
 </section>
+<section id="walletScan" class="view">
+<div class="eyebrow">P&C MEMBER CHECK</div><h1 class="page-title">Wallet-Barcode scannen</h1><p class="sub">Barcode mit einem USB- oder Bluetooth-Scanner einlesen oder den Code manuell eingeben. Die Prüfung zeigt den aktuellen Kontostand.</p>
+<div class="card" style="max-width:620px;margin-top:18px">
+<form id="walletScanForm"><div class="field"><label for="walletBarcodeInput">MITGLIEDER-BARCODE</label><input id="walletBarcodeInput" autocomplete="off" placeholder="PC… Barcode scannen oder eingeben" required></div><button id="walletScanButton" type="submit">BARCODE PRÜFEN</button></form>
+<div id="walletScanResult" class="detail" style="display:none"><div class="eyebrow">GÜLTIGES P&C WALLET</div><div class="kpi-value" id="walletScanBalance">—</div><p class="sub" id="walletScanMember">Mitglied</p></div>
+<p class="footnote">Der Scan prüft nur die Identität und das aktuelle Guthaben. Ein Guthabenabzug oder eine Zahlung an der Kasse ist noch nicht aktiviert.</p>
+</div></section>
 <section id="analytics" class="view">
 <div class="eyebrow">BUSINESS INTELLIGENCE</div><h1 class="page-title">Analysen & Kennzahlen</h1><p class="sub">Auswertung der aktuell geladenen Bestellungen. Umsatz berücksichtigt nur bestätigte Zahlungen.</p>
 <div class="grid three" style="margin-top:18px">
@@ -67,6 +74,7 @@ async function api(path,opts={}){const r=await fetch(API+path,{...opts,headers:{
 function showDashboard(){$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");$("refreshTop").classList.remove("hidden");loadOrders();}
 function logout(){sessionStorage.removeItem("pc_admin_token");$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("refreshTop").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginMessage").textContent="Anmeldung wird geprüft …";try{const r=await fetch(API+"/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});const d=await r.json();if(!r.ok)throw Error(d.error||"Anmeldung fehlgeschlagen.");sessionStorage.setItem("pc_admin_token",d.token);$("password").value="";$("loginMessage").textContent="";showDashboard();}catch(err){$("loginMessage").textContent=err.message;}finally{$("loginButton").disabled=false;}});
+$("walletScanForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("walletScanButton"),result=$("walletScanResult");button.disabled=true;result.style.display="none";try{const d=await api("/api/admin/wallet/scan",{method:"POST",body:JSON.stringify({barcodeToken:$("walletBarcodeInput").value.trim()})});$("walletScanBalance").textContent=money(d.balanceCents);$("walletScanMember").textContent=d.member+" · Barcode gültig";result.style.display="block";$("walletBarcodeInput").select();}catch(err){notify(err.message);$("walletScanResult").style.display="none";}finally{button.disabled=false;}});
 $("logout").addEventListener("click",logout);$("refreshTop").addEventListener("click",loadOrders);
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.go)));
