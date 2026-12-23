@@ -2211,6 +2211,15 @@
               <span class="gsi-material-button-contents">Mit Apple anmelden</span>
             </span>
           </button>
+          <button class="gsi-material-button pc-account-github" type="button" id="pcAccountGitHub" onclick="pcAccountGitHubSignIn()">
+            <span class="gsi-material-button-state" aria-hidden="true"></span>
+            <span class="gsi-material-button-content-wrapper">
+              <svg class="gsi-material-button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#ffffff" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.08 3.08 1.58.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.29-2.62 5.23-5.11 5.51.4.35.75 1.02.75 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+              </svg>
+              <span class="gsi-material-button-contents">Mit GitHub anmelden</span>
+            </span>
+          </button>
         </div>
         <div id="pcAccountSignedIn" hidden>
           <div class="pc-account-user">
@@ -3557,7 +3566,7 @@ async function submitPCPayment() {
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      signOut, onAuthStateChanged, updateProfile, GoogleAuthProvider, OAuthProvider, signInWithPopup
+      signOut, onAuthStateChanged, updateProfile, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, signInWithPopup
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
     const firebaseConfig = {
@@ -3574,6 +3583,7 @@ async function submitPCPayment() {
     let pcAccountMode = "login";
     let pcAccountStep = "identity";
     const pcGoogleProvider = new GoogleAuthProvider();
+    const pcGitHubProvider = new GithubAuthProvider();
     const pcAppleProvider = new OAuthProvider("apple.com");
 
     window.openPCAccount = function() {
@@ -3603,6 +3613,7 @@ async function submitPCPayment() {
       document.getElementById("pcAccountEmail").required = true;
       document.getElementById("pcAccountGoogle").hidden = false;
       document.getElementById("pcAccountApple").hidden = false;
+      document.getElementById("pcAccountGitHub").hidden = false;
       pcAccountStep = "identity";
       document.getElementById("pcAccountMessage").textContent = "";
     };
@@ -3623,6 +3634,7 @@ async function submitPCPayment() {
       document.getElementById("pcAccountPasswordStep").hidden = false;
       document.getElementById("pcAccountGoogle").hidden = true;
       document.getElementById("pcAccountApple").hidden = true;
+      document.getElementById("pcAccountGitHub").hidden = true;
       document.getElementById("pcAccountPassword").required = true;
       document.getElementById("pcAccountStepSummary").textContent =
         (pcAccountMode === "register" ? "Konto für " : "Anmeldung für ") + emailInput.value.trim();
@@ -3635,6 +3647,7 @@ async function submitPCPayment() {
       document.getElementById("pcAccountIdentityStep").hidden = false;
       document.getElementById("pcAccountGoogle").hidden = false;
       document.getElementById("pcAccountApple").hidden = false;
+      document.getElementById("pcAccountGitHub").hidden = false;
       document.getElementById("pcAccountPassword").required = false;
       document.getElementById("pcAccountPassword").value = "";
       pcAccountStep = "identity";
@@ -3648,6 +3661,20 @@ async function submitPCPayment() {
       try {
         await signInWithPopup(pcAuth, pcGoogleProvider);
         message.textContent = "Du bist mit Google angemeldet.";
+      } catch (error) {
+        message.textContent = pcAuthError(error);
+      } finally {
+        button.disabled = false;
+      }
+    };
+    window.pcAccountGitHubSignIn = async function() {
+      const button = document.getElementById("pcAccountGitHub");
+      const message = document.getElementById("pcAccountMessage");
+      button.disabled = true;
+      message.textContent = "GitHub-Anmeldung wird geöffnet …";
+      try {
+        await signInWithPopup(pcAuth, pcGitHubProvider);
+        message.textContent = "Du bist mit GitHub angemeldet.";
       } catch (error) {
         message.textContent = pcAuthError(error);
       } finally {
